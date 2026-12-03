@@ -305,7 +305,7 @@ func _draw_game() -> void:
 	c.draw_rect(Rect2(232, 36, 8, 104), Color("0e0906"))
 	var bh := 102.0 * breath
 	c.draw_rect(Rect2(233, 139 - bh, 6, bh), Color.from_hsv(lerpf(0.0, 0.55, breath), 0.7, 0.95))
-	_text(c, Vector2(226, 150), "BREATH", Color("b8e0ff"))
+	_text(c, Vector2(212, 150), "BREATH", Color("b8e0ff"))
 	# score lines
 	_text(c, Vector2(78, 14), "DARTS  vs  %s" % opponent.to_upper(), Color("fad278"))
 	_text(c, Vector2(78, 162), "Dart %d/%d   You: %d   %s: %d" % [mini(dart + 1, DARTS), DARTS, score, opponent, target], Color.WHITE)

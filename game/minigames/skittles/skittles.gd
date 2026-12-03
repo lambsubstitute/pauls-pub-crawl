@@ -136,7 +136,7 @@ func _end_ball() -> void:
 		_msg = "Gutter!" if before == 0 else "One down." if before == 1 else "%d down!" % before
 	phase = Phase.DONE if ball >= BALLS else Phase.BETWEEN
 	if phase == Phase.DONE:
-		_msg = "%d pins. %s" % [score, "You beat Reg!" if score > reg_score else "Reg wins." if score < reg_score else "A tie."]
+		_msg = "%d pins. %s  Click." % [score, "You beat Reg!" if score > reg_score else "Reg wins." if score < reg_score else "A tie."]
 
 
 func _next_ball() -> void:
@@ -241,8 +241,8 @@ func _draw_game() -> void:
 	match phase:
 		Phase.AIM: hint = "Click to aim"
 		Phase.POWER: hint = "Click to bowl!"
-		Phase.BETWEEN: hint = _msg + "  Click for next ball"
-		Phase.DONE: hint = _msg + "  Click to finish"
+		Phase.BETWEEN: hint = _msg + ("  Click." if _msg.begins_with("ALL") else "  Click for next ball")
+		Phase.DONE: hint = _msg
 	_text(c, Vector2(100, 172), hint, Color("b8e0ff"))
 
 
