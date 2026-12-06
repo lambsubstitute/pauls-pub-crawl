@@ -5,13 +5,13 @@ extends PopochiuRoom
 ## fifth and left the clue in his Magic Eye picture, which nobody can see -> seeing double
 ## (drunk 60+: Gwen's free halves) a ghost copy of the picture floats beside it, and in the
 ## copy a long-case clock with a ha'penny in it stands out of the dots -> open the clock (any
-## time after, drunk or sober) -> give the ha'penny to Stan -> beat his 20 at shove ha'penny
+## time after, drunk or sober) -> give the ha'penny to Stan -> beat his 16 at shove ha'penny
 ## (much easier sober: the water jug is always there) -> Gwen stamps the card.
 ## A win before the Berkeley stamp is remembered and stamped when Paul comes back with it.
 
 const Data := preload('room_britannia_state.gd')
 const Shove := preload("res://game/minigames/shove/shove.gd")
-const STAN_SCORE := 20
+const STAN_SCORE := 16
 
 var state: Data = load("res://game/rooms/britannia/room_britannia.tres")
 var _ghost: Sprite2D

@@ -33,7 +33,9 @@ const FRICTION_SD := 0.012  # board friction varies a little shove to shove (fra
 const JITTER := 0.035       # power bar jitter, power units per point of sway
 const TILT := 0.06          # sideways/along drift per point of sway (board units over a full shove)
 const AIM_WOBBLE := 0.04    # aim line wander, radians per point of sway
-const CHARGE_RATE := 0.45   # power per second while holding (ping-pongs 0..1..0)
+const CHARGE_RATE := 0.3    # power per second while holding (ping-pongs 0..1..0)
+## How unevenly a real person lets go of the button (seconds), for the headless model.
+const HUMAN_TIMING_SD := 0.07
 
 enum Phase { AIM, CHARGE, SLIDING, DONE }
 
@@ -159,8 +161,8 @@ static func simulate_shove(resting: Array, angle: float, pwr: float, tilt: Vecto
 ## A whole turn of five ha'pennies by a "player" aiming the middle of bed `bed` in five lanes,
 ## with human timing/aim error (`human_pwr_sd`, `human_ang_sd`) plus the game's own drink effects
 ## for `sway`. Returns the score.
-static func simulate_match(bed: int, sway: float, seed_val: int, human_pwr_sd := 0.016,
-		human_ang_sd := 0.02) -> int:
+static func simulate_match(bed: int, sway: float, seed_val: int, human_pwr_sd := HUMAN_TIMING_SD * CHARGE_RATE,
+		human_ang_sd := 0.03) -> int:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_val
 	var lanes := [0.0, -0.2, 0.2, -0.1, 0.1]
@@ -328,9 +330,13 @@ func _draw_game() -> void:
 	if phase in [Phase.AIM, Phase.CHARGE]:
 		_draw_coin(c, Vector2.ZERO, wob, 1.0)
 		var a := aim_angle()
-		var reach := minf(BOARD_END, 0.6 + (power * D_MAX if phase == Phase.CHARGE else 0.6))
+		# While charging, the line ends exactly where the coin would stop on a level table, with
+		# a ring showing the coin there; drink still jitters the power and tilts the table.
+		var reach := minf(BOARD_END + 0.2, power * D_MAX) if phase == Phase.CHARGE else 1.2
 		var tip := _to_px(Vector2(sin(a), cos(a)) * reach, wob)
 		c.draw_line(_to_px(Vector2.ZERO, wob), tip, Color(1, 1, 1, 0.35), 1.0)
+		if phase == Phase.CHARGE and reach > COIN_R * 2.0:
+			c.draw_circle(tip, COIN_R * PX + 0.5, Color(1, 1, 1, 0.45))  # ghost coin where it stops
 	# seeing double from 60: a see-through ghost board (and coins) swims over the real one
 	if _drunk() >= 60:
 		var gofs := wob + Vector2(sw * 1.4, -sw * 0.6).round()

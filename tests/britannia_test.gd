@@ -62,10 +62,10 @@ func _sway(drunk: int) -> float:
 	return 0.0 if drunk < 30 else remap(float(drunk), 30.0, 100.0, 0.5, 6.0)
 
 
-func _win_rate(drunk: int, bed := 7, n := 600) -> float:
+func _win_rate(drunk: int, bed := 8, n := 600) -> float:
 	var wins := 0
 	for s in n:
-		if Shove.simulate_match(bed, _sway(drunk), s * 7 + 1) > 20:
+		if Shove.simulate_match(bed, _sway(drunk), s * 7 + 1) > 16:
 			wins += 1
 	return float(wins) / n
 
@@ -158,13 +158,13 @@ func _ready() -> void:
 	_ok(I.is_item_in_inventory("Halfpenny") and Globals.halfpenny_found, "opening the clock again is harmless")
 
 	# --- Stan: lose, tie, win (before the Berkeley stamp)
-	_finish_shove.call_deferred(15)
+	_finish_shove.call_deferred(12)
 	await C.Stan._on_item_used(I.Halfpenny)
 	_ok(Globals.halfpenny_given and not I.is_item_in_inventory("Halfpenny"), "ha'penny handed to Stan")
-	_ok(not Globals.shove_won and Globals.shove_best == 15, "15 doesn't beat Stan's 20")
-	_finish_shove.call_deferred(20)
+	_ok(not Globals.shove_won and Globals.shove_best == 12, "12 doesn't beat Stan's 16")
+	_finish_shove.call_deferred(16)
 	await C.Stan.on_talk_to()
-	_ok(not Globals.shove_won, "a tie (20) doesn't win")
+	_ok(not Globals.shove_won, "a tie (16) doesn't win")
 	_finish_shove.call_deferred(24)
 	await _act(_hot("ShoveBoard"), "on_use")
 	_ok(Globals.shove_won and Globals.shove_best == 24, "24 beats Stan (replayable from the board)")
@@ -212,7 +212,7 @@ func _ready() -> void:
 	var double := _win_rate(60)
 	var drunk := _win_rate(80)
 	var timid := _win_rate(0, 3)
-	print("[test] win rate vs 20: sober %.2f  merry(45) %.2f  double(60) %.2f  drunk(80) %.2f  timid aim %.2f"
+	print("[test] win rate vs 16: sober %.2f  merry(45) %.2f  double(60) %.2f  drunk(80) %.2f  timid aim %.2f"
 			% [sober, merry, double, drunk, timid])
 	_ok(sober >= 0.65, "good sober play beats Stan often")
 	_ok(drunk <= 0.2, "drunk play rarely beats Stan")

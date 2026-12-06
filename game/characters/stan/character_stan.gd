@@ -1,6 +1,6 @@
 @tool
 extends PixelActor
-## Stan: retired maths teacher, bow tie, the Britannia's shove ha'penny man. Scores 20.
+## Stan: retired maths teacher, bow tie, the Britannia's shove ha'penny man. Scores 16.
 
 const Data := preload('character_stan_state.gd')
 ## Where Paul stands to talk to Stan: left of him, in front of the board
