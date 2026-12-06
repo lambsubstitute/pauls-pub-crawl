@@ -28,7 +28,7 @@ func _on_room_entered() -> void:
 
 
 func _on_room_transition_finished() -> void:
-	if not I.has_item_been_collected("CrawlCard"):
+	if not Globals.is_resuming() and not I.has_item_been_collected("CrawlCard"):
 		await C.player.say("Right then. Six pubs, one crawl card.")
 		await C.player.say("Last orders at the Black Bear. Let's go!")
 		I.CrawlCard.add()

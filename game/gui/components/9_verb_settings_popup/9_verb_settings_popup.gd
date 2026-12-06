@@ -10,6 +10,7 @@ signal classic_sentence_toggled(pressed: bool)
 @onready var load_btn: Button = %Load
 @onready var history_btn: Button = %History
 @onready var quit_btn: Button = %Quit
+@onready var new_game_btn: Button = %NewGame
 
 
 #region Godot ######################################################################################
@@ -23,6 +24,7 @@ func _ready() -> void:
 	load_btn.pressed.connect(option_selected.emit.bind("load"))
 	history_btn.pressed.connect(option_selected.emit.bind("history"))
 	quit_btn.pressed.connect(option_selected.emit.bind("quit"))
+	new_game_btn.pressed.connect(_on_new_game_pressed)
 	classic_sentence.toggled.connect(_on_classic_sentence_toggled)
 	
 	# Connect to autoloads signals
@@ -37,6 +39,15 @@ func _ready() -> void:
 #endregion
 
 #region Private ####################################################################################
+## First tap asks, second tap wipes the autosave and starts the crawl again.
+func _on_new_game_pressed() -> void:
+	if new_game_btn.text == "New game":
+		new_game_btn.text = "Sure? Tap again"
+		get_tree().create_timer(3.0).timeout.connect(func(): new_game_btn.text = "New game")
+		return
+	Globals.new_game()
+
+
 func _on_classic_sentence_toggled(button_pressed: bool) -> void:
 	classic_sentence_toggled.emit(button_pressed)
 

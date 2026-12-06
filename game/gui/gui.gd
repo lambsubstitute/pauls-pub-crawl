@@ -88,3 +88,11 @@ func _get_cursor_name() -> String:
 
 
 #endregion
+
+
+# A refresh drops straight back into the crawl: no "Game loaded" box to click away.
+func _on_game_loaded(loaded_game: Dictionary) -> void:
+	if Globals.is_resuming():
+		PopochiuUtils.g.load_feedback_finished.emit.call_deferred()  # room_readied awaits it after emitting
+		return
+	super(loaded_game)

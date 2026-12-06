@@ -48,12 +48,8 @@ static func play(tree: SceneTree) -> String:
 
 ## Start the whole game again from Church Street with nothing on the card: reload the page on the
 ## web build, relaunch the executable on desktop.
-static func restart(tree: SceneTree) -> void:
-	if OS.has_feature("web"):
-		JavaScriptBridge.eval("window.location.reload()")
-		return
-	OS.create_process(OS.get_executable_path(), OS.get_cmdline_args())
-	tree.quit()
+static func restart(_tree: SceneTree) -> void:
+	Globals.new_game()  # wipes the autosave, then reloads
 
 
 func _ready() -> void:

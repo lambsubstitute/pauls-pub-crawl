@@ -91,6 +91,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Load"
 
+[node name="NewGame" type="Button" parent="Overlay/PanelContainer/VBoxContainer/OptionsContainer/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "New game"
+
 [node name="History" type="Button" parent="Overlay/PanelContainer/VBoxContainer/OptionsContainer/Buttons"]
 unique_name_in_owner = true
 visible = false

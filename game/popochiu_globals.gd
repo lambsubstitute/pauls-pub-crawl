@@ -61,7 +61,17 @@ var finale_matches := 0       # matches played against Bernie
 var black_bear_halves := 0    # halves Rosie has pulled for Paul
 var ending_seen := false      # watched the ending on the Mythe bridge
 
+## Autosave lives in its own slot so the Save/Load popup's four slots stay the player's own.
+const AUTOSAVE_SLOT := 5
+const AUTOSAVE_PATH := "user://save_5.json"
+## Seconds the game must sit still (no talking, walking, cutscene or mini-game) before an
+## autosave, so a save never lands half way through a scene.
+const AUTOSAVE_QUIET := 2.0
+
 var _t := 0.0
+var _quiet := 0.0
+var _talking := false
+var _last_save_sig := ""
 var _hud: CanvasLayer
 var _bar: ColorRect
 var _label: Label
@@ -70,8 +80,102 @@ var _label: Label
 func _ready() -> void:
 	_build_hud()
 	var test := OS.get_environment("PPC_TEST")
+	if test != "" and not OS.has_environment("PPC_AUTOSAVE"):
+		set_meta("no_autosave", true)  # tests never touch saves unless asked
 	if test != "" and ResourceLoader.exists("res://tests/%s_test.gd" % test):
 		add_child(load("res://tests/%s_test.gd" % test).new())
+	if not has_meta("no_autosave") and has_autosave():
+		set_meta("resuming", true)
+		_resume.call_deferred()
+	_watch_talk.call_deferred()  # C and G are autoloaded after Globals
+
+
+func _watch_talk() -> void:
+	C.character_spoke.connect(func(_c, _m): _talking = true)
+	G.dialog_line_finished.connect(func(): _talking = false)
+
+
+# -------------------------------------------------------------------- autosave ----
+## True from boot until the autosave has been loaded: Church St skips its intro meanwhile.
+## Kept in metadata, not a var, because Popochiu saves (and loads back) every script var.
+func is_resuming() -> bool:
+	return has_meta("resuming")
+
+
+func has_autosave() -> bool:
+	return FileAccess.file_exists(AUTOSAVE_PATH)
+
+
+## Wipes the autosave and starts the crawl again from Church St.
+func new_game() -> void:
+	if has_autosave():
+		DirAccess.remove_absolute(AUTOSAVE_PATH)
+	set_meta("no_autosave", true)  # nothing may save again before the restart lands
+	if OS.has_feature("web"):
+		# user:// is IndexedDB in the browser and Godot syncs it a moment after a change;
+		# reload too soon and the old autosave is still there.
+		await get_tree().create_timer(1.0).timeout
+		JavaScriptBridge.eval("window.location.reload()")
+		return
+	OS.create_process(OS.get_executable_path(), OS.get_cmdline_args())
+	get_tree().quit()
+
+
+## Waits for the first room to settle, then jumps to wherever the autosave left Paul.
+func _resume() -> void:
+	while not (E.in_room and R.current and R.current.is_current):
+		await get_tree().process_frame
+	E.load_game(AUTOSAVE_SLOT)
+	await E.game_loaded
+	remove_meta("resuming")
+	_last_save_sig = _save_signature()
+	_quiet = 0.0
+
+
+## Everything an autosave would change; saving only when this differs keeps writes rare.
+func _save_signature() -> String:
+	var vals := []
+	for prop in get_script().get_script_property_list():
+		if prop.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and not String(prop.name).begins_with("_"):
+			vals.append(get(prop.name))
+	var items := I.items.duplicate()
+	var pos := Vector2.ZERO
+	if is_instance_valid(C.player):
+		pos = (C.player.global_position / 8.0).round()
+	return var_to_str([R.current.script_name, vals, items, pos])
+
+
+func _can_autosave() -> bool:
+	if has_meta("no_autosave") or is_resuming() or _talking:
+		return false
+	if not (E.in_room and R.current and R.current.is_current):
+		return false
+	if G.is_blocked or E.playing_queue or D.current_dialog:
+		return false
+	if not is_instance_valid(C.player) or C.player.is_moving:
+		return false
+	for n in get_tree().root.get_children():  # mini-games and the credits sit on the root
+		var sc: Script = n.get_script()
+		if sc and (sc.resource_path.contains("/minigames/") or sc.resource_path.contains("/ending/")):
+			return false
+	return true
+
+
+func _autosave_tick(delta: float) -> void:
+	if not _can_autosave():
+		_quiet = 0.0
+		return
+	_quiet += delta
+	if _quiet < AUTOSAVE_QUIET:
+		return
+	_quiet = 0.0
+	var sig := _save_signature()
+	if sig == _last_save_sig:
+		return
+	# Straight to the saver, skipping E.save_game(): its game_saved signal pops up a
+	# "Game saved" box and shuts the settings popup, which an autosave mustn't do.
+	E._saveload.save_game(AUTOSAVE_SLOT, "Autosave")
+	_last_save_sig = sig
 
 
 func set_drunk(v: int) -> void:
@@ -123,6 +227,7 @@ func mood() -> String:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_autosave_tick(delta)
 	var cam = get_node_or_null("/root/E")
 	if cam and cam.get("camera"):
 		cam.camera.offset = sway(0.6).round()
