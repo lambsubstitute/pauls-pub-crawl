@@ -167,19 +167,25 @@ def limb(d, x0, y0, x1, y1, w0, w1, fill, s, ox, oy):
     poly(d, pts, fill, s, ox, oy)
 
 
+HEADROOM = 3  # transparent rows above the head so the walk bob never clips the hair
+
+
 def draw(c, H, frame):
     """Character in a 100-unit-tall design space, scaled to H px. Origin = feet centre."""
     W = int(H * 0.62) + 4
-    img = Image.new("RGBA", (W, H + 2), (0, 0, 0, 0))
+    img = Image.new("RGBA", (W, H + 2 + HEADROOM), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     s = H / 100.0 * c.get("stature", 1.0)   # stature < 1 draws a shorter person on the same sheet
-    ox, oy = W / 2, H + 1 - 0.5          # feet at bottom-centre
+    ox, oy = W / 2, H + HEADROOM + 1 - 0.5   # feet at bottom-centre, headroom above for the bob
     k = c["build"]
 
     walk = 1 <= frame <= WALK_N
     ph = (frame - 1) / WALK_N * 2 * math.pi if walk else 0.0
     # Body is lowest at heel-strike (|cos|=1) and highest when the legs pass (|cos|=0).
     up = (1 - abs(math.cos(ph))) * 3.0 if walk else 0.0
+    # Snap the bob to whole pixels: the upper body then moves as one rigid block, so the face
+    # rasterises identically in every frame instead of its pixels flickering between rows.
+    up = round(up * s) / s
     y = lambda v: -(v + up)   # upper body: design y-up -> image y-down, with bob
     g = lambda v: -v          # ground-anchored parts (feet) never bob
 
