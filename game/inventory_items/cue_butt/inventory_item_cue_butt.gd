@@ -14,10 +14,6 @@ func on_look_at() -> void:
 	await C.player.say("The bottom half of the house cue. Brass thread on the end: something screws in.")
 
 
-func on_use() -> void:
-	await C.player.say("Half a cue. I need the top half to go with it.")
-
-
 func _on_item_used(item: PopochiuInventoryItem) -> void:
 	if item == I.CueShaft:
 		await assemble()

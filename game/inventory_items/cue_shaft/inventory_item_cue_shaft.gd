@@ -15,10 +15,6 @@ func on_look_at() -> void:
 	await C.player.say("The top half of the house cue. Smells faintly of jukebox.")
 
 
-func on_use() -> void:
-	await C.player.say("On its own it's a very good stick for poking jukeboxes.")
-
-
 func _on_item_used(item: PopochiuInventoryItem) -> void:
 	if item == I.CueButt:
 		await CueButt.assemble()

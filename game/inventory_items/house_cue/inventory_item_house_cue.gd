@@ -14,9 +14,5 @@ func on_look_at() -> void:
 	await C.player.say("The Nottingham's house cue, back in one piece. Slightly bendy.")
 
 
-func on_use() -> void:
-	await C.player.say("Gaz is the one to play. I'll give it to him.")
-
-
 func _on_item_used(_item: PopochiuInventoryItem) -> void:
 	await C.player.say("It's a cue, not a Swiss army knife.")

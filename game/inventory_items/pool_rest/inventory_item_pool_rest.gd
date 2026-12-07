@@ -15,9 +15,5 @@ func on_look_at() -> void:
 	await C.player.say("Or for poking things from your chair, I suppose.")
 
 
-func on_use() -> void:
-	await C.player.say("No shot to reach yet.")
-
-
 func _on_item_used(_item: PopochiuInventoryItem) -> void:
 	await C.player.say("That doesn't go with the rest.")
