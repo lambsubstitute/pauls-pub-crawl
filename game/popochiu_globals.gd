@@ -60,6 +60,9 @@ var finale_won := false       # beat Bernie, the pub champion
 var finale_matches := 0       # matches played against Bernie
 var black_bear_halves := 0    # halves Rosie has pulled for Paul
 var ending_seen := false      # watched the ending on the Mythe bridge
+# After the ending: friendly rematches with Gaz and Bernie
+var rematch_wins := 0         # friendly games Paul has won since the ending
+var rematch_games := 0        # friendly games played since the ending
 
 ## Autosave lives in its own slot so the Save/Load popup's four slots stay the player's own.
 const AUTOSAVE_SLOT := 5

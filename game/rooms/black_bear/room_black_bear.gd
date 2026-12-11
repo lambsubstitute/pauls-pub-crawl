@@ -158,7 +158,39 @@ func match_blocker() -> String:
 
 
 ## The Black Bear double vs Bernie. Called from Bernie, the dartboard and the pool table.
+## After the ending Bernie is up for friendly games: a leg of darts or a frame of pool, no
+## stamps, as often as Paul likes.
+func friendly_game() -> void:
+	await C.Bernie.say("Back for more, champion? I've been practising. What'll it be?")
+	var opt: PopochiuDialogOption = await D.show_inline_dialog(
+		["A leg of darts", "A frame of pool", "Not tonight, Bernie"]
+	)
+	var won := false
+	match opt.id:
+		"0":
+			await C.player.say("Darts. Your throw first.")
+			won = await _darts_leg()
+		"1":
+			await C.player.say("Pool. Rack 'em up.")
+			await C.Bernie.say("Race to %d. You break." % POOL_RACE)
+			won = await Pool.play(get_tree(), "Bernie", POOL_DIFFICULTY, POOL_RACE)
+			Globals.pool_best = maxi(Globals.pool_best, Pool.last_score.x)
+		_:
+			await C.player.say("Not tonight, Bernie. Maybe next year.")
+			await C.Bernie.say("Any time, lad. The board's not going anywhere.")
+			return
+	Globals.rematch_games += 1
+	if won:
+		Globals.rematch_wins += 1
+		await C.Bernie.say("Well played, champion. You're making a habit of this.")
+	else:
+		await C.Bernie.say("Ha! The Bear still has teeth! Again whenever you like, lad.")
+
+
 func play_match() -> void:
+	if Globals.finale_won and Globals.ending_seen:
+		await friendly_game()
+		return
 	match match_blocker():
 		"won":
 			await C.Bernie.say("You're the champion now, lad. I'll have my rematch next year.")

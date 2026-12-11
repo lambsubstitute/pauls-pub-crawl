@@ -36,6 +36,9 @@ func on_look_at() -> void:
 
 func on_talk_to() -> void:
 	await _walk_up()
+	if Globals.finale_won and Globals.ending_seen:
+		await R.current.friendly_game()
+		return
 	if Globals.finale_won:
 		await C.Bernie.say("Champion! Mind how you go on the way home, lad.")
 		return

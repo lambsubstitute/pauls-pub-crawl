@@ -108,9 +108,28 @@ func norman_story() -> void:
 
 
 ## Paul vs Gaz. Called from Gaz, the table and handing over the cue.
+## After the ending Gaz wants his revenge: friendly frames, no stamps, as often as Paul likes.
+func friendly_pool() -> void:
+	await C.player.say("Fancy another frame, Gaz? Just for fun.")
+	await C.Gaz.say("A rematch? With the man who beat the Bear? Go on then. Rack 'em up.")
+	var won: bool = await Pool.play(get_tree(), "Gaz", GAZ_DIFFICULTY, RACE_TO)
+	Globals.pool_best = maxi(Globals.pool_best, Pool.last_score.x)
+	Globals.rematch_games += 1
+	if won:
+		Globals.rematch_wins += 1
+		await C.player.say("Still got it!")
+		await C.Gaz.say("Twice! I'm putting Excalibur up for sale.")
+	else:
+		await C.player.say("Ha! You got me that time.")
+		await C.Gaz.say("Eleven seasons, mate. The reputation lives! Again whenever you like.")
+
+
 func play_pool() -> void:
 	if not Globals.cue_given:
 		await C.Gaz.say("No cue, no game, mate. And nobody touches Excalibur.")
+		return
+	if Globals.pool_won and Globals.ending_seen:
+		await friendly_pool()
 		return
 	if Globals.pool_won:
 		await C.Gaz.say("Once is plenty for my reputation, mate.")

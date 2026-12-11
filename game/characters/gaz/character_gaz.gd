@@ -34,6 +34,9 @@ func on_look_at() -> void:
 
 func on_talk_to() -> void:
 	await _walk_up()
+	if Globals.pool_won and Globals.ending_seen:
+		await R.current.friendly_pool()
+		return
 	if Globals.pool_won:
 		await C.Gaz.say("Good game, mate. The Black Bear's champion is better than me, mind. Just.")
 		return
